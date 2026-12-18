@@ -1,0 +1,117 @@
+{
+  "entities": {
+    "Memory": {
+      "title": "Memory",
+      "description": "A user-approved personal memory fact stored privately in JARVIS Memory Vault.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the memory owner."
+        },
+        "category": {
+          "type": "string",
+          "description": "Memory category such as Name, Preference, Goal, Important Info, Personal, Work, Language, or General."
+        },
+        "content": {
+          "type": "string",
+          "description": "The user-approved fact remembered by JARVIS."
+        },
+        "source": {
+          "type": "string",
+          "description": "Origin of the memory: manual or chat_approved."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the memory was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the memory was last updated."
+        }
+      },
+      "required": ["userId", "category", "content", "source", "createdAt", "updatedAt"]
+    },
+    "Task": {
+      "title": "Task",
+      "description": "A user-owned smart task with schedule, priority, completion state, and reminder configuration.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the task owner."
+        },
+        "title": {
+          "type": "string",
+          "description": "Short task title (1..160 chars)."
+        },
+        "description": {
+          "type": "string",
+          "description": "Optional detailed description or notes (0..1000 chars)."
+        },
+        "priority": {
+          "type": "string",
+          "description": "Task priority: Low, Medium, or High."
+        },
+        "dueDate": {
+          "type": "string",
+          "description": "Optional scheduled date in YYYY-MM-DD format or empty string."
+        },
+        "dueTime": {
+          "type": "string",
+          "description": "Optional scheduled time in 24-hour HH:mm format or empty string."
+        },
+        "dueAtMillis": {
+          "type": "integer",
+          "description": "Epoch milliseconds for scheduled date/time, or 0 if unscheduled."
+        },
+        "reminderEnabled": {
+          "type": "boolean",
+          "description": "Whether a WorkManager notification reminder should be scheduled."
+        },
+        "completed": {
+          "type": "boolean",
+          "description": "Whether the task has been completed."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the task was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the task was last updated."
+        }
+      },
+      "required": [
+        "userId",
+        "title",
+        "description",
+        "priority",
+        "dueDate",
+        "dueTime",
+        "dueAtMillis",
+        "reminderEnabled",
+        "completed",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "auth": {
+    "providers": ["google.com"]
+  },
+  "firestore": {
+    "/users/{userId}/memories/{memoryId}": {
+      "schema": { "$ref": "#/entities/Memory" },
+      "description": "Per-user private Memory Vault storing user-approved personal facts for JARVIS."
+    },
+    "/users/{userId}/tasks/{taskId}": {
+      "schema": { "$ref": "#/entities/Task" },
+      "description": "Per-user private Smart Tasks collection."
+    }
+  }
+}

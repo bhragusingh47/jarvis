@@ -1,0 +1,6 @@
+{
+  "name": "Jarvis",
+  "description": "Futuristic bilingual English and Hindi personal AI assistant with chat history, tasks, memory, and voice input.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

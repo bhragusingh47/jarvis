@@ -1,0 +1,27 @@
+<resources>
+    <string name="app_name">Jarvis</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_chat">Chat</string>
+    <string name="nav_tasks">Tasks</string>
+    <string name="nav_memory">Memory</string>
+    <string name="nav_settings">Settings</string>
+    <string name="cd_open_menu">Open navigation sidebar</string>
+    <string name="cd_new_chat">Start new chat</string>
+    <string name="cd_chat_history">Open chat history</string>
+    <string name="cd_voice_input">Start or stop voice input</string>
+    <string name="cd_stop_voice_playback">Stop voice playback</string>
+    <string name="cd_speak_message">Read response aloud</string>
+    <string name="cd_send_message">Send message</string>
+    <string name="cd_jarvis_avatar">Jarvis AI core emblem</string>
+    <string name="cd_hero_banner">Jarvis futuristic command interface graphic</string>
+    <string name="chat_input_hint">Ask Jarvis in English or हिंदी...</string>
+    <string name="voice_listening_label">Listening...</string>
+    <string name="voice_processing_label">Processing speech...</string>
+    <string name="voice_speaking_label">Jarvis is speaking...</string>
+    <string name="voice_permission_denied">Microphone permission is required for voice commands. You can still type your message or enable Microphone access in Settings.</string>
+    <string name="voice_unavailable">Speech recognition service is not available on this device.</string>
+    <string name="cd_edit_task">Edit task</string>
+    <string name="cd_delete_task">Delete task</string>
+    <string name="cd_reminder_active">Reminder notification enabled</string>
+    <string name="task_notification_permission_rationale">Allow notifications so JARVIS can alert you on time for scheduled tasks.</string>
+</resources>

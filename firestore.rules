@@ -1,0 +1,143 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string &&
+        id.size() > 0 &&
+        id.size() <= 128 &&
+        id != '.' &&
+        id != '..' &&
+        !id.matches('.*[/\\\\].*');
+    }
+
+    function isAllowedCategory(category) {
+      return category in [
+        'Name',
+        'Preference',
+        'Goal',
+        'Important Info',
+        'Personal',
+        'Work',
+        'Language',
+        'General'
+      ];
+    }
+
+    function isValidMemory(data) {
+      return data.userId is string &&
+        data.userId == request.auth.uid &&
+        data.category is string &&
+        isAllowedCategory(data.category) &&
+        data.content is string &&
+        data.content.size() >= 1 &&
+        data.content.size() <= 500 &&
+        data.source is string &&
+        data.source in ['manual', 'chat_approved'] &&
+        data.createdAt is timestamp &&
+        data.createdAt <= request.time &&
+        data.updatedAt is timestamp &&
+        data.updatedAt <= request.time;
+    }
+
+    function isValidTask(data) {
+      return data.userId is string &&
+        data.userId == request.auth.uid &&
+        data.title is string &&
+        data.title.size() >= 1 &&
+        data.title.size() <= 160 &&
+        data.description is string &&
+        data.description.size() <= 1000 &&
+        data.priority is string &&
+        data.priority in ['Low', 'Medium', 'High'] &&
+        data.dueDate is string &&
+        (data.dueDate == '' || data.dueDate.matches('^\\d{4}-\\d{2}-\\d{2}$')) &&
+        data.dueTime is string &&
+        (data.dueTime == '' || data.dueTime.matches('^([01]\\d|2[0-3]):[0-5]\\d$')) &&
+        data.dueAtMillis is int &&
+        data.dueAtMillis >= 0 &&
+        data.reminderEnabled is bool &&
+        data.completed is bool &&
+        data.createdAt is timestamp &&
+        data.createdAt <= request.time &&
+        data.updatedAt is timestamp &&
+        data.updatedAt <= request.time;
+    }
+
+    match /users/{userId}/memories/{memoryId} {
+      allow get: if isOwner(userId) && isValidId(memoryId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) &&
+        isValidId(memoryId) &&
+        request.resource.data.keys().hasAll([
+          'userId', 'category', 'content', 'source', 'createdAt', 'updatedAt'
+        ]) &&
+        request.resource.data.keys().hasOnly([
+          'userId', 'category', 'content', 'source', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidMemory(request.resource.data);
+      allow update: if isOwner(userId) &&
+        isValidId(memoryId) &&
+        request.resource.data.keys().hasAll([
+          'userId', 'category', 'content', 'source', 'createdAt', 'updatedAt'
+        ]) &&
+        request.resource.data.keys().hasOnly([
+          'userId', 'category', 'content', 'source', 'createdAt', 'updatedAt'
+        ]) &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'category', 'content', 'source', 'updatedAt'
+        ]) &&
+        request.resource.data.userId == resource.data.userId &&
+        request.resource.data.createdAt == resource.data.createdAt &&
+        isValidMemory(request.resource.data);
+      allow delete: if isOwner(userId) && isValidId(memoryId);
+    }
+
+    match /users/{userId}/tasks/{taskId} {
+      allow get: if isOwner(userId) && isValidId(taskId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) &&
+        isValidId(taskId) &&
+        request.resource.data.keys().hasAll([
+          'userId', 'title', 'description', 'priority', 'dueDate', 'dueTime',
+          'dueAtMillis', 'reminderEnabled', 'completed', 'createdAt', 'updatedAt'
+        ]) &&
+        request.resource.data.keys().hasOnly([
+          'userId', 'title', 'description', 'priority', 'dueDate', 'dueTime',
+          'dueAtMillis', 'reminderEnabled', 'completed', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidTask(request.resource.data);
+      allow update: if isOwner(userId) &&
+        isValidId(taskId) &&
+        request.resource.data.keys().hasAll([
+          'userId', 'title', 'description', 'priority', 'dueDate', 'dueTime',
+          'dueAtMillis', 'reminderEnabled', 'completed', 'createdAt', 'updatedAt'
+        ]) &&
+        request.resource.data.keys().hasOnly([
+          'userId', 'title', 'description', 'priority', 'dueDate', 'dueTime',
+          'dueAtMillis', 'reminderEnabled', 'completed', 'createdAt', 'updatedAt'
+        ]) &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'title', 'description', 'priority', 'dueDate', 'dueTime',
+          'dueAtMillis', 'reminderEnabled', 'completed', 'updatedAt'
+        ]) &&
+        request.resource.data.userId == resource.data.userId &&
+        request.resource.data.createdAt == resource.data.createdAt &&
+        isValidTask(request.resource.data);
+      allow delete: if isOwner(userId) && isValidId(taskId);
+    }
+  }
+}
